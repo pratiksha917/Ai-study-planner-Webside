@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>StudyPilot — AI Study Planner</title>
+<style>
+:root{
+  --bg:#f5f7fb;--card:#fff;--text:#172033;--muted:#74809a;--line:#e8ebf2;
+  --primary:#5b5ce2;--primary2:#7778f5;--green:#22a06b;--orange:#f59e0b;
+  --red:#ef5b68;--shadow:0 10px 30px rgba(27,35,65,.07);--radius:18px;
+}
+*{box-sizing:border-box} body{margin:0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;background:var(--bg);color:var(--text)}
+button,input,select{font:inherit} button{cursor:pointer;border:0}
+.app{display:flex;min-height:100vh}.sidebar{width:245px;background:#171a2b;color:#fff;padding:25px 16px;position:fixed;inset:0 auto 0 0;z-index:5}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:20px;padding:0 10px 28px}.logo-mark{width:36px;height:36px;border-radius:11px;background:linear-gradient(135deg,#7b7cf7,#4d4ed3);display:grid;place-items:center}
+.nav{display:grid;gap:6px}.nav button{width:100%;padding:12px 14px;background:transparent;color:#aeb5cb;text-align:left;border-radius:11px;display:flex;gap:12px;align-items:center}.nav button.active,.nav button:hover{background:#292d47;color:#fff}
+.side-bottom{position:absolute;bottom:22px;left:16px;right:16px;background:#22263d;border-radius:14px;padding:14px;color:#cbd0df;font-size:12px}.side-bottom strong{display:block;color:#fff;font-size:13px;margin-bottom:4px}
+.main{margin-left:245px;width:calc(100% - 245px);padding:28px 34px}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:25px}.top h1{font-size:27px;margin:0}.top p{margin:5px 0 0;color:var(--muted);font-size:14px}.date-pill{background:#fff;border:1px solid var(--line);padding:10px 14px;border-radius:12px;color:#59647b;font-size:13px}
+.page{display:none}.page.active{display:block}
+.grid{display:grid;gap:18px}.stats{grid-template-columns:repeat(4,1fr)}.two{grid-template-columns:1.5fr 1fr}.three{grid-template-columns:repeat(3,1fr)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px}.stat{display:flex;justify-content:space-between;align-items:flex-start}.stat .icon{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;background:#efefff;color:var(--primary);font-size:19px}.stat h2{margin:9px 0 3px;font-size:27px}.muted{color:var(--muted);font-size:13px}.up{color:var(--green);font-size:12px;font-weight:700}
+.card-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:17px}.card-head h3{margin:0;font-size:16px}.link{color:var(--primary);font-size:12px;font-weight:700;background:none}
+.progress{height:8px;background:#edf0f6;border-radius:99px;overflow:hidden}.progress span{height:100%;display:block;border-radius:99px;background:linear-gradient(90deg,var(--primary),var(--primary2))}
+.subject{margin:14px 0}.subject-row{display:flex;justify-content:space-between;font-size:13px;margin-bottom:7px}.subject-row b{font-weight:700}
+.task{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}.task:last-child{border-bottom:0}.check{width:21px;height:21px;border:2px solid #cdd2df;border-radius:7px;background:white;display:grid;place-items:center;flex:none}.task.done .check{background:var(--green);border-color:var(--green);color:#fff}.task.done .task-title{text-decoration:line-through;color:#9ba2b2}.task-title{font-size:13px;font-weight:650}.task-meta{font-size:11px;color:var(--muted);margin-top:3px}.tag{margin-left:auto;padding:5px 8px;border-radius:7px;font-size:10px;font-weight:700;background:#f0f0ff;color:var(--primary)}.tag.orange{background:#fff5dd;color:#c17b00}
+.chart{height:180px;display:flex;align-items:end;gap:12px;padding-top:15px}.bar-wrap{flex:1;height:100%;display:flex;flex-direction:column;justify-content:end;align-items:center;gap:7px}.bar{width:100%;max-width:34px;border-radius:8px 8px 3px 3px;background:linear-gradient(180deg,#7778f5,#5556dc)}.bar-label{font-size:10px;color:var(--muted)}
+.streak{background:linear-gradient(135deg,#5b5ce2,#7a6ff2);color:#fff}.streak h2{font-size:32px;margin:3px 0}.streak .muted{color:#dddffc}.mini-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:7px;margin-top:15px}.day{font-size:10px;color:#aeb5cb;text-align:center}.dot{height:25px;width:25px;border-radius:8px;background:#30365a;margin:5px auto 0;display:grid;place-items:center;font-size:11px}.dot.done{background:#4dc58e;color:#102a21}.dot.today{outline:2px solid #fff;outline-offset:2px}
+.btn{background:var(--primary);color:#fff;padding:10px 15px;border-radius:10px;font-weight:700;font-size:12px}.btn:hover{background:#4d4ed3}.btn.secondary{background:#f0f1ff;color:var(--primary)}.btn.danger{background:#fff0f1;color:var(--red)}
+.hero{background:linear-gradient(110deg,#202442,#34386c);color:white;border-radius:22px;padding:25px;display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}.hero h2{margin:0 0 7px;font-size:22px}.hero p{margin:0;color:#cbd0e6;font-size:13px}.hero .btn{background:#fff;color:#3f40b8}
+.form-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:15px}.field label{display:block;font-size:12px;font-weight:700;margin-bottom:7px}.field input,.field select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;outline:none;background:#fff}.field input:focus,.field select:focus{border-color:var(--primary)}
+.subject-input{display:grid;grid-template-columns:1.4fr .7fr .7fr auto;gap:9px;align-items:end;margin-bottom:10px}.remove{background:#fff0f1;color:var(--red);padding:10px;border-radius:9px}
+.schedule-day{margin-bottom:17px}.schedule-day h4{margin:0 0 9px;font-size:13px}.schedule-item{background:#f8f8ff;border-left:4px solid var(--primary);padding:11px 13px;border-radius:0 10px 10px 0;margin-bottom:7px;display:flex;justify-content:space-between}.schedule-item b{font-size:12px}.schedule-item span{font-size:11px;color:var(--muted)}
+.empty{padding:35px;text-align:center;color:var(--muted)}
+.toast{position:fixed;right:24px;bottom:24px;background:#171a2b;color:#fff;padding:13px 17px;border-radius:11px;box-shadow:var(--shadow);transform:translateY(20px);opacity:0;pointer-events:none;transition:.25s;z-index:20;font-size:13px}.toast.show{transform:none;opacity:1}
+@media(max-width:1000px){.stats{grid-template-columns:repeat(2,1fr)}.two{grid-template-columns:1fr}.three{grid-template-columns:1fr 1fr}}
+@media(max-width:720px){.sidebar{width:68px;padding:18px 9px}.logo span,.nav button span,.side-bottom{display:none}.logo{padding:0 7px 22px}.nav button{justify-content:center;padding:12px}.main{margin-left:68px;width:calc(100% - 68px);padding:20px}.stats{grid-template-columns:1fr 1fr}.form-grid,.subject-input{grid-template-columns:1fr}.top h1{font-size:22px}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+  <div class="logo"><div class="logo-mark">✦</div><span>StudyPilot</span></div>
+  <nav class="nav">
+    <button class="active" onclick="showPage('dashboard',this)">⌂ <span>Dashboard</span></button>
+    <button onclick="showPage('planner',this)">◫ <span>AI Planner</span></button>
+    <button onclick="showPage('subjects',this)">▣ <span>My Subjects</span></button>
+    <button onclick="showPage('progress',this)">◔ <span>Progress</span></button>
+  </nav>
+  <div class="side-bottom"><strong>AI Study Coach</strong>Keep your daily workload realistic. Consistency beats cramming.</div>
+</aside>
+
+<main class="main">
+  <div class="top">
+    <div><h1 id="pageTitle">Good afternoon beutifull soul </h1><p id="pageSub">Here’s your study plan for today.</p></div>
+    <div class="date-pill" id="datePill"></div>
+  </div>
+
+  <section id="dashboard" class="page active">
+    <div class="hero"><div><h2>Your plan is 72% on track</h2><p>You have 3 priority tasks left today. Keep your momentum going.</p></div><button class="btn" onclick="showPage('planner')">Generate / Edit Plan →</button></div>
+    <div class="grid stats">
+      <div class="card stat"><div><div class="muted">Today's focus</div><h2>3.5h</h2><div class="up">↑ 24% vs yesterday</div></div><div class="icon">◷</div></div>
+      <div class="card stat"><div><div class="muted">Tasks completed</div><h2 id="taskCount">7/10</h2><div class="up">Great consistency</div></div><div class="icon">✓</div></div>
+      <div class="card stat"><div><div class="muted">Study streak</div><h2>12 days</h2><div class="up">Personal best</div></div><div class="icon">🔥</div></div>
+      <div class="card stat"><div><div class="muted">Weekly progress</div><h2>68%</h2><div class="up">↑ 8% this week</div></div><div class="icon">↗</div></div>
+    </div>
+
+    <div class="grid two" style="margin-top:18px">
+      <div class="card">
+        <div class="card-head"><h3>Today's tasks</h3><button class="link" onclick="showPage('planner')">View planner</button></div>
+        <div id="tasks">
+          <div class="task done"><button class="check" onclick="toggleTask(this)">✓</button><div><div class="task-title">Revise DBMS normalization</div><div class="task-meta">9:00 AM · 45 min</div></div><span class="tag">DBMS</span></div>
+          <div class="task done"><button class="check" onclick="toggleTask(this)">✓</button><div><div class="task-title">Practice Java OOP questions</div><div class="task-meta">11:00 AM · 60 min</div></div><span class="tag">Java</span></div>
+          <div class="task"><button class="check" onclick="toggleTask(this)"></button><div><div class="task-title">Learn process scheduling</div><div class="task-meta">4:00 PM · 50 min</div></div><span class="tag orange">OS</span></div>
+          <div class="task"><button class="check" onclick="toggleTask(this)"></button><div><div class="task-title">AI: revise search algorithms</div><div class="task-meta">7:30 PM · 45 min</div></div><span class="tag">AI</span></div>
+        </div>
+      </div>
+      <div class="card streak">
+        <div class="card-head"><h3>Study streak</h3><span>12 🔥</span></div>
+        <h2>12 days</h2><div class="muted">Keep it alive today.</div>
+        <div class="mini-grid" id="streakGrid"></div>
+      </div>
+    </div>
+
+    <div class="grid two" style="margin-top:18px">
+      <div class="card">
+        <div class="card-head"><h3>Weekly study hours</h3><span class="muted">This week</span></div>
+        <div class="chart">
+          <div class="bar-wrap"><div class="bar" style="height:55%"></div><div class="bar-label">Mon</div></div>
+          <div class="bar-wrap"><div class="bar" style="height:72%"></div><div class="bar-label">Tue</div></div>
+          <div class="bar-wrap"><div class="bar" style="height:45%"></div><div class="bar-label">Wed</div></div>
+          <div class="bar-wrap"><div class="bar" style="height:88%"></div><div class="bar-label">Thu</div></div>
+          <div class="bar-wrap"><div class="bar" style="height:65%"></div><div class="bar-label">Fri</div></div>
+          <div class="bar-wrap"><div class="bar" style="height:92%"></div><div class="bar-label">Sat</div></div>
+          <div class="bar-wrap"><div class="bar" style="height:35%"></div><div class="bar-label">Sun</div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><h3>AI recommendations</h3><span>✦ AI</span></div>
+        <div class="task"><div class="icon">💡</div><div><div class="task-title">Prioritize Operating Systems</div><div class="task-meta">Your progress is 18% behind your target.</div></div></div>
+        <div class="task"><div class="icon">🧠</div><div><div class="task-title">Use active recall for AI</div><div class="task-meta">You have revised this topic twice.</div></div></div>
+        <div class="task"><div class="icon">☕</div><div><div class="task-title">Take a 15-minute break</div><div class="task-meta">Your next block is 90 minutes long.</div></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="planner" class="page">
+    <div class="card">
+      <div class="card-head"><div><h3>AI Study Planner</h3><div class="muted" style="margin-top:5px">Tell the planner what you need to study and it will distribute your workload.</div></div><button class="btn" onclick="generatePlan()">✦ Generate plan</button></div>
+      <div class="form-grid">
+        <div class="field"><label>Exam date</label><input type="date" id="examDate"></div>
+        <div class="field"><label>Daily study hours</label><select id="hours"><option>2</option><option selected>3</option><option>4</option><option>5</option><option>6</option></select></div>
+        <div class="field"><label>Preferred session length</label><select id="session"><option>25 minutes</option><option selected>45 minutes</option><option>60 minutes</option><option>90 minutes</option></select></div>
+        <div class="field"><label>Learning preference</label><select id="preference"><option>Balanced</option><option>More revision</option><option>More practice</option><option>More new topics</option></select></div>
+      </div>
+      <div style="margin-top:24px"><div class="card-head"><h3>Subjects & priority</h3><button class="btn secondary" onclick="addSubject()">+ Add subject</button></div><div id="subjectInputs"></div></div>
+    </div>
+    <div class="card" style="margin-top:18px"><div class="card-head"><h3>Generated weekly plan</h3><span class="muted" id="planStatus">Ready to generate</span></div><div id="generatedPlan" class="empty">Configure your subjects above and click <b>Generate plan</b>.</div></div>
+  </section>
+
+  <section id="subjects" class="page">
+    <div class="card"><div class="card-head"><h3>My Subjects</h3><button class="btn" onclick="addSubject()">+ Add subject</button></div><div id="subjectCards" class="grid three"></div></div>
+  </section>
+
+  <section id="progress" class="page">
+    <div class="grid stats">
+      <div class="card stat"><div><div class="muted">Overall completion</div><h2>68%</h2><div class="up">↑ 8%</div></div><div class="icon">◔</div></div>
+      <div class="card stat"><div><div class="muted">Hours this week</div><h2>18.5</h2><div class="up">Target: 21h</div></div><div class="icon">◷</div></div>
+      <div class="card stat"><div><div class="muted">Practice accuracy</div><h2>82%</h2><div class="up">↑ 6%</div></div><div class="icon">✓</div></div>
+      <div class="card stat"><div><div class="muted">Topics mastered</div><h2>24</h2><div class="up">of 36 topics</div></div><div class="icon">★</div></div>
+    </div>
+    <div class="card" style="margin-top:18px"><div class="card-head"><h3>Subject progress</h3><span class="muted">Updated today</span></div><div id="progressSubjects"></div></div>
+  </section>
+</main>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const subjects=[
+ {name:"DBMS",hours:8,priority:"High",progress:78},
+ {name:"Artificial Intelligence",hours:7,priority:"High",progress:61},
+ {name:"Java OOP",hours:5,priority:"Medium",progress:82},
+ {name:"Operating Systems",hours:6,priority:"High",progress:42}
+];
+function $(id){return document.getElementById(id)}
+function setGreeting(){
+  const hour = new Date().getHours();
+  let greeting;
+
+  if(hour < 12){
+    greeting = "Good morning";
+  } else if(hour < 17){
+    greeting = "Good afternoon";
+  } else {
+    greeting = "Good evening";
+  }
+
+  $('pageTitle').textContent = `${greeting}, Beutifull soul👋`;
+}
+function showPage(id,btn){
+ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active')); $(id).classList.add('active');
+ document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active')); if(btn)btn.classList.add('active');
+ const titles={dashboard:["Good afternoon, Beutifull soul 👋","Here’s your study plan for today."],planner:["Build your AI study plan","Balance your workload around your exam date."],subjects:["Your subjects","Track priority, hours and progress."],progress:["Your progress","See what is improving and where to focus next."]};
+ $('pageTitle').textContent=titles[id][0];$('pageSub').textContent=titles[id][1];
+ if(id==='subjects')renderSubjects();if(id==='progress')renderProgress();
+}
+function toast(msg){$('toast').textContent=msg;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),2400)}
+function toggleTask(btn){
+ const t=btn.parentElement;t.classList.toggle('done');btn.textContent=t.classList.contains('done')?'✓':'';
+ const done=document.querySelectorAll('#tasks .task.done').length; $('taskCount').textContent=done+'/10'; toast(t.classList.contains('done')?'Task completed ✓':'Task reopened');
+}
+function addSubject(data={name:"New Subject",hours:4,priority:"Medium",progress:0}){
+ const row=document.createElement('div');row.className='subject-input';
+ row.innerHTML=`<div class="field"><label>Subject</label><input value="${data.name}"></div><div class="field"><label>Hours/week</label><input type="number" min="1" value="${data.hours}"></div><div class="field"><label>Priority</label><select><option ${data.priority==='High'?'selected':''}>High</option><option ${data.priority==='Medium'?'selected':''}>Medium</option><option ${data.priority==='Low'?'selected':''}>Low</option></select></div><button class="remove" onclick="this.parentElement.remove()">✕</button>`;
+ $('subjectInputs').appendChild(row);
+}
+function getPlannerSubjects(){
+ return [...document.querySelectorAll('#subjectInputs .subject-input')].map(r=>({name:r.querySelector('input').value,hours:+r.querySelectorAll('input')[1].value,priority:r.querySelector('select').value}));
+}
+function generatePlan(){
+ const s=getPlannerSubjects(); if(!s.length){toast('Add at least one subject first.');return}
+ const days=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+ const hours=+$('hours').value, total=s.reduce((a,b)=>a+b.hours,0);
+ let html='';
+ days.forEach((d,i)=>{
+   const a=s[i%s.length], b=s[(i+1)%s.length];
+   const blocks=hours>=4?2:1;
+   html+=`<div class="schedule-day"><h4>${d}</h4><div class="schedule-item"><b>${a.name} — ${a.priority} priority</b><span>${i%2?'5:00 PM':'4:00 PM'} · ${Math.min(60,Math.round(hours*60/blocks))} min</span></div>`;
+   if(blocks===2)html+=`<div class="schedule-item"><b>${b.name} — ${$('preference').value}</b><span>7:30 PM · ${Math.min(60,Math.round(hours*60/blocks))} min</span></div>`;
+   html+='</div>';
+ });
+ $('generatedPlan').className='';$('generatedPlan').innerHTML=html;$('planStatus').textContent=`Generated for ${s.length} subjects · ${hours}h/day`;toast('Your study plan has been generated ✦');
+}
+function renderSubjects(){
+ $('subjectCards').innerHTML=subjects.map(s=>`<div class="card" style="box-shadow:none"><div class="card-head"><h3>${s.name}</h3><span class="tag ${s.priority==='High'?'':'orange'}">${s.priority}</span></div><div class="muted">${s.hours} hours planned this week</div><div class="progress" style="margin-top:15px"><span style="width:${s.progress}%"></span></div><div class="subject-row" style="margin-top:7px"><span>${s.progress}% complete</span><b>${s.progress<50?'Needs attention':s.progress<75?'On track':'Strong'}</b></div></div>`).join('');
+}
+function renderProgress(){
+ $('progressSubjects').innerHTML=subjects.map(s=>`<div class="subject"><div class="subject-row"><span>${s.name}</span><b>${s.progress}%</b></div><div class="progress"><span style="width:${s.progress}%"></span></div></div>`).join('');
+}
+function init(){
+  setGreeting();
+ const d=new Date();$('datePill').textContent=d.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric',year:'numeric'});
+ const exam=new Date();exam.setDate(exam.getDate()+30);$('examDate').value=exam.toISOString().slice(0,10);
+ subjects.forEach(s=>addSubject(s));
+ const labels=['M','T','W','T','F','S','S'];$('streakGrid').innerHTML=labels.map((x,i)=>`<div class="day">${x}<div class="dot ${i<6?'done':''} ${i===6?'today':''}">${i<6?'✓':''}</div></div>`).join('');
+}
+init();
+</script>
+</body>
+</html>
